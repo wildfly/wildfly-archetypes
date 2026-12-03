@@ -40,14 +40,24 @@ The reason of this structure is that we want to evaluate some property values wh
 
 ## Release Procedure
 
-Prior to releasing you should ensure you have your own GPG signing key set up, published to a key server and listed on [wildfly.org](https://www.wildfly.org/contributors/pgp/).
+Releases are published directly to Maven Central.
+
+Prior to releasing, ensure that you have your own GPG signing key set up, published to a key server, and listed on [wildfly.org](https://www.wildfly.org/contributors/pgp/). You must also have Publisher access to the `org.wildfly.archetype` namespace in the [Central Portal](https://central.sonatype.com/) and configure a Central Portal user token in `~/.m2/settings.xml`:
+
+```xml
+<server>
+    <id>central</id>
+    <username><!-- Central Portal token username --></username>
+    <password><!-- Central Portal token password --></password>
+</server>
+```
 
 ### Prepare the release
 
 Execute:
 
 ```
-mvn release:prepare -Pjboss-release
+mvn release:prepare
 ```
 
 ### Perform the release
@@ -55,30 +65,13 @@ mvn release:prepare -Pjboss-release
 Execute:
 
 ```
-mvn release:perform -Pjboss-release
+mvn release:perform
 ```
 
-This will deploy the release to the `wildfly-staging` repository.
+The Maven release plugin activates the `central-release` profile configured in the parent POM. It builds and signs the artifacts, then uploads them to Maven Central. Central publishes the deployment automatically after validation.
 
-Wait for 10 minutes then visit the Validation task for the [`wildfly-staging` repository in Nexus](https://repository.jboss.org/nexus/#browse/browse:wildfly-staging). If this task ran at least 10 minutes after the release was deployed check the latest results on the Settings tab and verify that at least one component was processed and that there were no errors. If the task has not run it can be manually kicked off using the Run button.
-
-e.g.
-
-> Processed X components.
-> - no errors were found.
-> - the deployment was a dry run (no actual publishing).
-
-If others are also deploying at the same time this count could be higher, the important check is that the scan was at least 10 minutes after it was deployed, 1 or more components were scanned and no errors specific to Remoting JMX are reported.
+Follow the deployment's validation and publication on the [Central Portal deployments page](https://central.sonatype.com/publishing/deployments).
 
 ### Complete the release
 
-If no issues are reported complete the release.
-
-Move the component to the releases repository:
-
-```
-git checkout <tag of the release>
-mvn nxrm3:staging-move
-```
-
-Once this is done, the release will be pushed to the `releases` repository in Nexus and then to Maven Central.
+Verify that the release is published in Maven Central. If Central reports validation errors, correct them and release a new version: published Maven Central artifacts are immutable.
