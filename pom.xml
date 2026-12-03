@@ -79,9 +79,11 @@
         <!-- Also redefine the JDK version for the maven-enforcer-plugin: jboss-parent 52 sets it to "25". -->
         <jdk.min.version>${maven.compiler.release}</jdk.min.version>
 
-        <!-- Repository Deployment Settings -->
-        <nexus.repository.staging>wildfly-staging</nexus.repository.staging>
-        <nexus.staging.tag>wildfly-archetypes-${project.version}</nexus.staging.tag>
+        <!--
+            jboss-parent defaults the maven-release-plugin to jboss-release.
+            Publish releases directly to Maven Central instead.
+        -->
+        <releaseProfiles>central-release</releaseProfiles>
     </properties>
 
     <modules>
